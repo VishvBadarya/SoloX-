@@ -39,6 +39,10 @@ npm run dev:frontend
 
 The frontend is at `http://localhost:5173`; the API is at `http://localhost:3001`. Vite proxies `/api` requests to the API. The API root (`/`) returns a small route index; use `/api/health` to check API health and `/api/config` to see whether providers are configured. Without provider keys the API stays running and returns a clear `configuration_required` response instead of fabricated results.
 
+## Deploy the frontend only to Netlify
+
+The Netlify project publishes `frontend/dist` from `main`. The Netlify configuration enables frontend-only mode: visitors can view the site and browse official sources, but live search, AI chat, and document checks are disabled. This mode does not use `VITE_API_BASE_URL` and does not affect local Vite development.
+
 ## Deploy frontend to Vercel and backend to Render
 
 The root `vercel.json` builds and publishes only the Vite frontend from `frontend/dist`. The root `render.yaml` defines the Node API as a Render web service rooted at `backend/`, with `/api/health` as its health check.
