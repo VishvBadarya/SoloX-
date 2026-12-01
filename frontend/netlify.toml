@@ -1,0 +1,9 @@
+# Netlify reads this file because the site's package directory is `frontend`.
+# Build command and publish directory stay in the site settings.
+
+[build.environment]
+  # VITE_* variables are compiled into the public browser bundle, so they are
+  # never secret. Its local value (http://localhost:3001) intentionally appears
+  # in README.md, .env.example and vite.config.js, which made secrets scanning
+  # fail the build.
+  SECRETS_SCAN_OMIT_KEYS = "VITE_API_BASE_URL"
