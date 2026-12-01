@@ -1,0 +1,34 @@
+[
+  {
+    "id": "national-scholarship-portal",
+    "name": "National Scholarship Portal",
+    "description": "Government of India portal for discovering and applying to participating scholarship schemes. This portal is a starting point, not a single benefit or eligibility decision.",
+    "coverage": "India",
+    "education_level": ["college", "undergraduate", "btech", "postgraduate", "school"],
+    "categories": [],
+    "income_limit": null,
+    "eligibility_rules": ["Individual schemes have their own eligibility rules. Check the current scheme details on the official portal."],
+    "required_documents": ["Documents vary by scheme; consult the scheme guidelines."],
+    "application_method": "Review the current scheme details and apply through the official portal when eligible.",
+    "official_url": "https://scholarships.gov.in/",
+    "source": "National Scholarship Portal, Government of India",
+    "last_verified": null,
+    "verification_status": "official_portal_demo_record"
+  },
+  {
+    "id": "aicte-student-resources",
+    "name": "AICTE student scholarship information",
+    "description": "AICTE publishes student support and scholarship information. Current scheme availability and rules must be checked with AICTE.",
+    "coverage": "India",
+    "education_level": ["college", "undergraduate", "btech", "diploma"],
+    "categories": [],
+    "income_limit": null,
+    "eligibility_rules": ["Eligibility depends on the specific current AICTE scheme."],
+    "required_documents": ["Documents depend on the specific scheme; check its official notice."],
+    "application_method": "Check AICTE's official website for current student schemes and notices.",
+    "official_url": "https://www.aicte-india.org/",
+    "source": "All India Council for Technical Education",
+    "last_verified": null,
+    "verification_status": "official_portal_demo_record"
+  }
+]
