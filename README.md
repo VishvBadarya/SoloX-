@@ -39,6 +39,18 @@ npm run dev:frontend
 
 The frontend is at `http://localhost:5173`; the API is at `http://localhost:3001`. Vite proxies `/api` requests to the API. The API root (`/`) returns a small route index; use `/api/health` to check API health and `/api/config` to see whether providers are configured. Without provider keys the API stays running and returns a clear `configuration_required` response instead of fabricated results.
 
+## Deploy to Vercel
+
+This repository is configured as a single Vercel project: Vite serves the frontend from `frontend/dist`, and the Node API runs as a Vercel Function under `/api/*`.
+
+1. Import the repository into Vercel and set **Root Directory** to the repository root (`.`). Do not set it to `frontend`.
+2. Remove any dashboard build/install overrides such as `npm install --prefix=..`. The checked-in `vercel.json` uses `npm install`, `npm run build`, and `frontend/dist`.
+3. Add `SERPAPI_API_KEY` and `GEMINI_API_KEY` in Vercel **Project Settings → Environment Variables**. Add `OPENAI_API_KEY` only if you want the optional independent review. Never upload `backend/.env` or expose provider keys as `VITE_*` variables.
+4. Leave `VITE_API_BASE_URL` unset for this single-domain deployment. The frontend calls the same deployment's `/api` routes.
+5. Deploy. Check `/api/health` on the resulting domain. Provider status is reported without returning secret values.
+
+The npm warning about `cache-dir` is separate from the failed install: it is emitted by an unsupported npm environment/config setting. If it persists, remove `npm_config_cache_dir` (or `NPM_CONFIG_CACHE_DIR`) from Vercel project environment variables; npm's supported setting is `cache`. The build failure shown in the logs is caused by `npm install --prefix=..`, which this repository's Vercel configuration replaces.
+
 ## API
 
 - `GET /api/health` reports server and provider readiness without exposing secrets.

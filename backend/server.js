@@ -23,6 +23,9 @@ const rateBuckets = new Map()
 const maxUploadBytes = 5 * 1024 * 1024
 const allowedOrigins = new Set((process.env.CORS_ORIGIN || 'http://localhost:5173,http://127.0.0.1:5173')
   .split(',').map(origin => origin.trim()).filter(Boolean))
+for (const vercelHost of [process.env.VERCEL_URL, process.env.VERCEL_PROJECT_PRODUCTION_URL].filter(Boolean)) {
+  allowedOrigins.add(`https://${vercelHost}`)
+}
 
 const send = (res, status, data) => {
   res.writeHead(status, { 'content-type': 'application/json; charset=utf-8' })
@@ -39,6 +42,12 @@ const applyCors = (req, res) => {
   return true
 }
 const readBody = (req, limit = 100_000) => new Promise((resolve, reject) => {
+  if (req.body !== undefined) {
+    const rawBody = typeof req.body === 'string' ? req.body : JSON.stringify(req.body)
+    if (Buffer.byteLength(rawBody) > limit) return reject(new Error('Request is too large'))
+    try { return resolve(typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body) }
+    catch { return reject(new Error('Invalid JSON body')) }
+  }
   let body = ''
   req.on('data', chunk => { body += chunk; if (body.length > limit) { reject(new Error('Request is too large')); req.destroy() } })
   req.on('end', () => { try { resolve(JSON.parse(body || '{}')) } catch { reject(new Error('Invalid JSON body')) } })
@@ -92,7 +101,7 @@ function rateLimited(req) {
   return bucket.count > 40
 }
 
-const server = http.createServer(async (req, res) => {
+export async function handleRequest(req, res) {
   const corsAllowed = applyCors(req, res)
   if (req.method === 'OPTIONS') return corsAllowed ? (res.writeHead(204), res.end()) : send(res, 403, { error: 'Origin is not allowed.' })
   if (!corsAllowed) return send(res, 403, { error: 'Origin is not allowed.' })
@@ -183,7 +192,9 @@ const server = http.createServer(async (req, res) => {
   } catch (error) {
     send(res, error.message === 'Request is too large' ? 413 : 400, { error: error.message || 'Request could not be processed.' })
   }
-})
+}
 
 const port = Number(process.env.PORT || 3001)
-server.listen(port, () => console.log(`SAHAYAK API listening on http://localhost:${port}`))
+const server = http.createServer(handleRequest)
+const isDirectExecution = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+if (isDirectExecution) server.listen(port, () => console.log(`SAHAYAK API listening on http://localhost:${port}`))
