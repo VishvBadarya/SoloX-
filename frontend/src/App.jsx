@@ -18,7 +18,7 @@ import {
   UserRound,
   X,
 } from 'lucide-react'
-import { analyzeDocument, runAgent, sendFollowUp } from './services/research'
+import { analyzeDocument, frontendOnly, runAgent, sendFollowUp } from './services/research'
 import './App.css'
 
 const copy = {
@@ -68,7 +68,7 @@ function App() {
   const t = copy[language]
 
   const openAgent = () => {
-    setView('agent')
+    setView(frontendOnly ? 'sources' : 'agent')
     setMobileMenu(false)
   }
 
@@ -121,7 +121,7 @@ function App() {
           <button className="language-button" onClick={() => setLanguage(language === 'en' ? 'hi' : 'en')}>
             <Languages size={16} /> {language === 'en' ? 'EN | हिंदी' : 'हिंदी | EN'}
           </button>
-          <button className="profile-button" aria-label="User profile" onClick={() => setView('profile')}><UserRound size={18} /></button>
+          {!frontendOnly && <button className="profile-button" aria-label="User profile" onClick={() => setView('profile')}><UserRound size={18} /></button>}
           <button className="menu-button" aria-label="Menu" onClick={() => setMobileMenu(!mobileMenu)}>
             {mobileMenu ? <X size={21} /> : <Menu size={21} />}
           </button>
@@ -134,23 +134,31 @@ function App() {
             <div className="hero-copy">
               <div className="eyebrow"><span className="eyebrow-dot" /> Social-good information, grounded in sources</div>
               <h1>{language === 'en' ? <>Find the right help.<br /><span>Know what to do next.</span></> : <>à¤†à¤ªà¤•à¥€ à¤¸à¥à¤¥à¤¿à¤¤à¤¿à¥¤<br /><span>à¤†à¤ªà¤•à¤¾ à¤…à¤—à¤²à¤¾ à¤•à¤¦à¤®à¥¤</span></>}</h1>
-              <p>{language === 'en'
+              <p>{frontendOnly ? (
+                language === 'en' ? 'Explore official resources for education support and scholarships.' : 'शिक्षा सहायता और छात्रवृत्ति के आधिकारिक स्रोत देखें।'
+              ) : language === 'en'
                 ? 'Tell us what you need. Weâ€™ll help you understand what may apply to your situation and what to do next.'
                 : 'à¤…à¤ªà¤¨à¥€ à¤œà¤°à¥‚à¤°à¤¤ à¤¬à¤¤à¤¾à¤à¤‚à¥¤ à¤¹à¤® à¤†à¤ªà¤•à¥€ à¤¸à¥à¤¥à¤¿à¤¤à¤¿ à¤•à¥‡ à¤…à¤¨à¥à¤°à¥‚à¤ª à¤¸à¤¹à¤¾à¤¯à¤¤à¤¾ à¤”à¤° à¤…à¤—à¤²à¥‡ à¤¸à¥à¤ªà¤·à¥à¤Ÿ à¤•à¤¦à¤® à¤¸à¤®à¤à¤¨à¥‡ à¤®à¥‡à¤‚ à¤®à¤¦à¤¦ à¤•à¤°à¥‡à¤‚à¤—à¥‡à¥¤'}</p>
-              <form className="home-search" onSubmit={(event) => { event.preventDefault(); startResearch() }}>
-                <label htmlFor="home-query">What do you need help with?</label>
-                <textarea id="home-query" value={homeQuery} onChange={(event) => setHomeQuery(event.target.value)} placeholder="e.g. Am I eligible for a scholarship? What support is available for farmers?" rows={2} />
-                <div className="home-search-actions">
-                  <span><ShieldCheck size={14} /> Coverage and sources are shown clearly.</span>
-                  <div><button type="button" className="secondary-button" onClick={askAI} disabled={!homeQuery.trim()}><Sparkles size={15} /> Ask AI</button><button type="submit" className="primary-button" disabled={!homeQuery.trim()}><Search size={15} /> Search</button></div>
-                </div>
-              </form>
-              <div className="topic-picker" aria-label="Choose an information area">
-                {['Education & scholarships', 'Farming & agriculture', 'Healthcare access', 'Accessibility', 'Disaster response', 'Civic services'].map((topic) => <button type="button" key={topic} className={selectedCategory === topic ? 'active' : ''} onClick={() => setSelectedCategory(topic)}>{topic}</button>)}
-              </div>
-              <p className="coverage-note"><ShieldCheck size={14} /> Live web search is available when the backend search provider is configured. Results are snippets; open sources to verify current details.</p>
+              {frontendOnly ? (
+                <p className="coverage-note"><ShieldCheck size={14} /> Live search, AI chat, and document checks are not available on this site. You can still browse official sources.</p>
+              ) : (
+                <>
+                  <form className="home-search" onSubmit={(event) => { event.preventDefault(); startResearch() }}>
+                    <label htmlFor="home-query">What do you need help with?</label>
+                    <textarea id="home-query" value={homeQuery} onChange={(event) => setHomeQuery(event.target.value)} placeholder="e.g. Am I eligible for a scholarship? What support is available for farmers?" rows={2} />
+                    <div className="home-search-actions">
+                      <span><ShieldCheck size={14} /> Coverage and sources are shown clearly.</span>
+                      <div><button type="button" className="secondary-button" onClick={askAI} disabled={!homeQuery.trim()}><Sparkles size={15} /> Ask AI</button><button type="submit" className="primary-button" disabled={!homeQuery.trim()}><Search size={15} /> Search</button></div>
+                    </div>
+                  </form>
+                  <div className="topic-picker" aria-label="Choose an information area">
+                    {['Education & scholarships', 'Farming & agriculture', 'Healthcare access', 'Accessibility', 'Disaster response', 'Civic services'].map((topic) => <button type="button" key={topic} className={selectedCategory === topic ? 'active' : ''} onClick={() => setSelectedCategory(topic)}>{topic}</button>)}
+                  </div>
+                  <p className="coverage-note"><ShieldCheck size={14} /> Live web search is available when the backend search provider is configured. Results are snippets; open sources to verify current details.</p>
+                </>
+              )}
               <div className="hero-actions">
-                <button className="primary-button" onClick={openAgent}>{t.cta} <ArrowRight size={18} /></button>
+                <button className="primary-button" onClick={openAgent}>{frontendOnly ? t.navSources : t.cta} <ArrowRight size={18} /></button>
                 <button className="secondary-button" onClick={() => document.getElementById('how')?.scrollIntoView({ behavior: 'smooth' })}>
                   <CircleHelp size={18} /> {language === 'en' ? 'See how it works' : 'à¤œà¤¾à¤¨à¥‡à¤‚ à¤•à¥ˆà¤¸à¥‡ à¤•à¤¾à¤® à¤•à¤°à¤¤à¤¾ à¤¹à¥ˆ'}
                 </button>
@@ -243,7 +251,7 @@ function App() {
         </main>
       )}
 
-      {view === 'agent' && (
+      {!frontendOnly && view === 'agent' && (
         <AgentView
           goal={goal}
           submitGoal={submitGoal}
@@ -259,13 +267,13 @@ function App() {
 
       {view === 'impact' && <ImpactView setView={setView} />}
       {view === 'sources' && <SourcesView setView={setView} />}
-      {view === 'profile' && <ProfileView setView={setView} profile={profile} onSave={(next) => { setProfile(next); sessionStorage.setItem('sahayak-profile', JSON.stringify(next)) }} />}
+      {!frontendOnly && view === 'profile' && <ProfileView setView={setView} profile={profile} onSave={(next) => { setProfile(next); sessionStorage.setItem('sahayak-profile', JSON.stringify(next)) }} />}
 
       {currentNav === 'home' && (
         <footer>
           <Logo />
           <p>A source-first personal benefits navigator for education assistance.</p>
-          <button onClick={() => setView('agent')}>Start an assistance request <ArrowRight size={14} /></button>
+          <button onClick={openAgent}>{frontendOnly ? t.navSources : 'Start an assistance request'} <ArrowRight size={14} /></button>
         </footer>
       )}
     </div>
@@ -518,7 +526,7 @@ function SourcesView({ setView }) {
           <article className="source-card" key={name}><div className="source-logo"><Landmark size={20} /></div><div><h3>{name}</h3><p>{description}</p><small>Portal link Â· scheme details require current official verification</small></div><a href={url} target="_blank" rel="noreferrer">Open official site <ArrowRight size={14} /></a></article>
         ))}
       </div>
-      <div className="disclaimer"><ShieldCheck size={18} /><p><strong>How to read results:</strong> The links here are official starting points. Live search results elsewhere in the app are snippets, not verified scheme records; open the official source and confirm current rules before applying.</p></div>
+      <div className="disclaimer"><ShieldCheck size={18} /><p><strong>How to use these sources:</strong> The links here are official starting points. Open the official source and confirm current rules before applying.</p></div>
     </main>
   )
 }

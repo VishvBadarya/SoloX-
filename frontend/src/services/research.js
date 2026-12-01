@@ -1,6 +1,12 @@
-const apiBase = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '')
+export const frontendOnly = import.meta.env.PROD && import.meta.env.VITE_FRONTEND_ONLY === 'true'
+const apiBase = frontendOnly ? '' : (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '')
+
+function requireResearch() {
+  if (frontendOnly) throw new Error('Live research is not available on this site.')
+}
 
 async function request(path, options = {}) {
+  requireResearch()
   const controller = new AbortController()
   const timeout = setTimeout(() => controller.abort(), 110_000)
   let response
@@ -33,6 +39,7 @@ export function sendFollowUp(conversationId, message) {
 }
 
 export async function analyzeDocument(file) {
+  requireResearch()
   const data = await new Promise((resolve, reject) => {
     const reader = new FileReader()
     reader.onload = () => resolve(reader.result)
