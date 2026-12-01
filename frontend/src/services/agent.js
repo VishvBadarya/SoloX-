@@ -2,7 +2,7 @@ const localBenefits = [
   { id: 'national-scholarship-portal', name: 'National Scholarship Portal', description: 'Government of India portal for discovering participating scholarship schemes. A portal is not one benefit or an eligibility decision.', official_url: 'https://scholarships.gov.in/', source: 'National Scholarship Portal, Government of India', verification_status: 'curated demo record', last_verified: null, required_documents: ['Documents vary by scheme; consult current scheme guidelines.'], eligibility_rules: ['Individual schemes have their own rules.'], evaluation: { status: 'cannot_determine', confidence: 0.4, matchedCriteria: [], missingInformation: ['Specific scheme and its current rules'], failedCriteria: [], explanation: 'This discovery portal has no single eligibility threshold.' } },
   { id: 'aicte-student-resources', name: 'AICTE student scholarship information', description: 'AICTE publishes student support information. Check current scheme availability and rules with AICTE.', official_url: 'https://www.aicte-india.org/', source: 'All India Council for Technical Education', verification_status: 'curated demo record', last_verified: null, required_documents: ['Documents depend on the specific scheme.'], eligibility_rules: ['Eligibility depends on the specific current scheme.'], evaluation: { status: 'cannot_determine', confidence: 0.35, matchedCriteria: [], missingInformation: ['Specific scheme and its current rules'], failedCriteria: [], explanation: 'Check the official notice for current criteria.' } },
 ]
-const apiBase = import.meta.env.VITE_API_BASE_URL || ''
+const apiBase = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '')
 
 export async function runAgent(goal, answers = {}) {
   try {

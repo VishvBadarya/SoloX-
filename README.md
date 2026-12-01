@@ -16,7 +16,7 @@ flowchart LR
   H --> I[Cited report and follow-up chat]
 ```
 
-The API uses Node's built-in HTTP server. The frontend never receives provider keys. Search uses up to two engine requests per question; matching requests are cached briefly in backend memory, and SerpApi's own cache is allowed. Google News cache entries expire sooner than other engines. Search reads provider result snippets only; it does not fetch or verify full pages. AI claims are screened for source-ID validity and lexical overlap with linked source titles/snippets; this is not semantic fact verification. Source ranking is a heuristic, and a high rank is not proof of trustworthiness. Emergency wording pauses web search and gives a general direction to contact local emergency services without inventing numbers.
+The API uses Node's built-in HTTP server. The frontend never receives provider keys. Locally, Vite proxies `/api` to the backend; in production, the frontend is hosted on Vercel and the API runs separately on Render. Search uses up to two engine requests per question; matching requests are cached briefly in backend memory, and SerpApi's own cache is allowed. Google News cache entries expire sooner than other engines. Search reads provider result snippets only; it does not fetch or verify full pages. AI claims are screened for source-ID validity and lexical overlap with linked source titles/snippets; this is not semantic fact verification. Source ranking is a heuristic, and a high rank is not proof of trustworthiness. Emergency wording pauses web search and gives a general direction to contact local emergency services without inventing numbers.
 
 The router uses Google News for disaster/current-event reporting, Google Maps for nearby services when a location is available, Google Scholar for academic or scientific evidence requests, Google Light for short definition lookups, and Google for other research. It avoids a Maps request when the user has not provided a location.
 
@@ -39,17 +39,21 @@ npm run dev:frontend
 
 The frontend is at `http://localhost:5173`; the API is at `http://localhost:3001`. Vite proxies `/api` requests to the API. The API root (`/`) returns a small route index; use `/api/health` to check API health and `/api/config` to see whether providers are configured. Without provider keys the API stays running and returns a clear `configuration_required` response instead of fabricated results.
 
-## Deploy to Vercel
+## Deploy frontend to Vercel and backend to Render
 
-This repository is configured as a single Vercel project: Vite serves the frontend from `frontend/dist`, and the Node API runs as a Vercel Function under `/api/*`.
+The root `vercel.json` builds and publishes only the Vite frontend from `frontend/dist`. The root `render.yaml` defines the Node API as a Render web service rooted at `backend/`, with `/api/health` as its health check.
 
-1. Import the repository into Vercel and set **Root Directory** to the repository root (`.`). Do not set it to `frontend`.
-2. Remove any dashboard build/install overrides such as `npm install --prefix=..`. The checked-in `vercel.json` uses `npm install`, `npm run build`, and `frontend/dist`.
-3. Add `SERPAPI_API_KEY` and `GEMINI_API_KEY` in Vercel **Project Settings → Environment Variables**. Add `OPENAI_API_KEY` only if you want the optional independent review. Never upload `backend/.env` or expose provider keys as `VITE_*` variables.
-4. Leave `VITE_API_BASE_URL` unset for this single-domain deployment. The frontend calls the same deployment's `/api` routes.
-5. Deploy. Check `/api/health` on the resulting domain. Provider status is reported without returning secret values.
+1. In Vercel, import this repository. Set **Root Directory** to the repository root (`.`), not `frontend`. Use the checked-in install/build/output settings; remove old overrides such as `npm install --prefix=..`.
+2. Deploy the frontend once to get its `*.vercel.app` domain.
+3. In Render, create a new Blueprint from this repository and use `render.yaml`. Set `CORS_ORIGIN` to the exact Vercel production origin, including `https://` and no trailing slash. Enter `SERPAPI_API_KEY` and `GEMINI_API_KEY` as secrets when prompted. Add `OPENAI_API_KEY` in the Render dashboard only if you want the optional independent review.
+4. After Render deploys, copy its service URL, such as `https://sahayak-ai-api.onrender.com`. In Vercel **Project Settings → Environment Variables**, set `VITE_API_BASE_URL` to that origin (no trailing slash) for Production and Preview, then redeploy the frontend. If Preview deployments should call Render too, add their exact `*.vercel.app` origins to Render's comma-separated `CORS_ORIGIN` value.
+5. Verify `https://<render-service>.onrender.com/api/health`. Then open the Vercel app and submit a search.
 
-The npm warning about `cache-dir` is separate from the failed install: it is emitted by an unsupported npm environment/config setting. If it persists, remove `npm_config_cache_dir` (or `NPM_CONFIG_CACHE_DIR`) from Vercel project environment variables; npm's supported setting is `cache`. The build failure shown in the logs is caused by `npm install --prefix=..`, which this repository's Vercel configuration replaces.
+For local development, either leave the frontend base URL blank and use the Vite proxy, or copy `frontend/.env.example` to `frontend/.env` to call `http://localhost:3001` directly. Vercel injects `VITE_API_BASE_URL` at build time; never put SerpAPI, Gemini, OpenAI, or Supabase secret keys in frontend variables. Render receives provider secrets from its environment settings; do not upload `backend/.env`.
+
+The npm warning about `cache-dir` is separate from the failed install: it comes from an unsupported npm environment/config setting. If it persists, remove `npm_config_cache_dir` (or `NPM_CONFIG_CACHE_DIR`) from Vercel project environment variables; npm's supported setting is `cache`. The failed build was caused by `npm install --prefix=..`; the checked-in Vercel config now installs from the repository root.
+
+Render's Free web services sleep after 15 minutes idle and can take about a minute to wake. For always-on production traffic, select a paid instance plan.
 
 ## API
 

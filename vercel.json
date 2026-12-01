@@ -1,12 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
   "installCommand": "npm install",
   "buildCommand": "npm run build",
-  "outputDirectory": "frontend/dist",
-  "functions": {
-    "api/**/*.js": {
-      "maxDuration": 300,
-      "includeFiles": "backend/data/benefits.json"
-    }
-  }
+  "outputDirectory": "frontend/dist"
 }

@@ -23,9 +23,6 @@ const rateBuckets = new Map()
 const maxUploadBytes = 5 * 1024 * 1024
 const allowedOrigins = new Set((process.env.CORS_ORIGIN || 'http://localhost:5173,http://127.0.0.1:5173')
   .split(',').map(origin => origin.trim()).filter(Boolean))
-for (const vercelHost of [process.env.VERCEL_URL, process.env.VERCEL_PROJECT_PRODUCTION_URL].filter(Boolean)) {
-  allowedOrigins.add(`https://${vercelHost}`)
-}
 
 const send = (res, status, data) => {
   res.writeHead(status, { 'content-type': 'application/json; charset=utf-8' })
